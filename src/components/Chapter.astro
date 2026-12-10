@@ -1,0 +1,73 @@
+---
+// One chapter of a project's page: a large heading the page's line underlines, a few words, then the pictures.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import DuvetRange from './DuvetRange.astro';
+import DuvetSizes from './DuvetSizes.astro';
+
+interface Props { title: string; chapter: NonNullable<CollectionEntry<'projects'>['data']['idea']> }
+const { title, chapter } = Astro.props;
+const sizes = { full: '(min-width: 1600px) 88rem, 92vw', half: '(min-width: 768px) 44vw, 92vw', third: '(min-width: 768px) 29vw, 92vw', quarter: '(min-width: 768px) 21vw, 44vw', phone: '(min-width: 768px) 19rem, 44vw' };
+---
+<div class="chapter" data-chapter>
+  <div class="head">
+    <h2><span data-line="under" data-keep>{title}</span></h2>
+    <div class="words" data-keep>
+      <p class="lead">{chapter.text}</p>
+      {chapter.points.length > 0 && <ul>{chapter.points.map((p) => <li>{p}</li>)}</ul>}
+    </div>
+  </div>
+  <slot />
+  {chapter.pictures.length > 0 && (
+    <div class="pictures">
+      {chapter.pictures.map((p) => 'drawing' in p ? (
+        <figure class="full" data-keep="box">
+          {p.drawing === 'sizes' ? <DuvetSizes /> : <DuvetRange />}
+          {p.caption && <figcaption>{p.caption}</figcaption>}
+        </figure>
+      ) : (
+        <figure class={p.size} data-settle="text" data-keep="box">
+          <span class:list={[p.size === 'phone' && 'device']}>
+            <Image src={p.src} alt={p.alt} widths={p.size === 'full' ? [640, 1200, 1800, 2400] : [480, 800, 1300]} sizes={sizes[p.size]} loading="lazy" />
+          </span>
+          {p.caption && <figcaption>{p.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  )}
+  {chapter.note && <p class="note" data-keep>{chapter.note}</p>}
+</div>
+
+<style>
+  .head { display: grid; gap: 3.25rem; }
+  h2 { font-size: clamp(2.6rem, 11.5vw, 3.75rem); }
+  h2 span { display: inline-block; padding-bottom: 0.12em; white-space: nowrap; }
+  :global(html:not(.line-live)) h2 span { border-bottom: 3px solid currentColor; }
+  .lead { font-size: 1.375rem; line-height: 1.5; }
+  .words { padding-right: 0.5rem; }
+  ul { margin-top: 1.5rem; }
+  li { padding-block: 0.8rem; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+  .pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1rem; margin-top: 3.5rem; }
+  figure { grid-column: 1 / -1; min-width: 0; }
+  figure.quarter, figure.phone { grid-column: auto; }
+  /* a phone screen, held in an iPhone's outline with its camera cut-out */
+  .device { position: relative; display: block; padding: 3.2%; border-radius: 15% / 7.2%; background: #0b0b0c; box-shadow: inset 0 0 0 1.5px #5b5b60, 0 1.2rem 2.4rem -1.4rem rgb(0 0 0 / 0.5); }
+  .device::after { content: ''; position: absolute; top: 3.1%; left: 50%; width: 28%; height: 3.5%; border-radius: 99rem; background: #0b0b0c; transform: translateX(-50%); }
+  .device :global(img) { border-radius: 12.2% / 5.7%; box-shadow: none; }
+  figure :global(img) { display: block; width: 100%; height: auto; border-radius: 0.6rem; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink, #141414) 13%, transparent); }
+  figcaption { margin-top: 0.85rem; font-size: 1rem; line-height: 1.5; }
+  .note { margin-top: 2.5rem; max-width: 36rem; font-size: 1rem; }
+  @media (min-width: 768px) {
+    .head { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem; min-height: 15rem; }
+    h2 { grid-column: 1 / span 6; font-size: clamp(3rem, 5.6vw, 6rem); }
+    .words { grid-column: 7 / span 6; max-width: 40rem; padding-top: 0.4rem; }
+    .lead { font-size: clamp(1.4rem, 1.9vw, 1.85rem); line-height: 1.42; }
+    .pictures { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 2.2vw, 2.25rem); margin-top: clamp(3rem, 7vh, 5rem); }
+    .half { grid-column: span 6; }
+    .third { grid-column: span 4; }
+    figure.quarter { grid-column: span 3; }
+    /* two phones stand together in the middle */
+    figure.phone { grid-column: span 6; width: 100%; max-width: 19rem; justify-self: end; }
+    figure.phone + figure.phone { justify-self: start; }
+  }
+</style>

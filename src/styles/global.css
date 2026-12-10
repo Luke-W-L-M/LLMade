@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* One Line: a deep opening colour, flat bright grounds that fade straight from one to the next, one dark ink, one line.
+   The colours come from src/lib/palette.ts. */
+@theme {
+  --color-ink: var(--ink);
+  --color-dot: var(--orange);   /* LLMade's orange: the M, the full stop, the tip of the line. Never small text */
+  --font-display: "Source Serif 4 Variable", Georgia, serif;
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html { overflow-x: clip; scroll-behavior: smooth; background: var(--hero); scrollbar-color: var(--ink) var(--g-idea); caret-color: var(--color-dot); -webkit-text-size-adjust: 100%; }
+  body { position: relative; min-height: 100svh; overflow-x: clip; background: var(--page, var(--g-contact)); color: var(--ink); font-family: var(--font-sans); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.028em; line-height: 1; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { text-underline-offset: 0.28em; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 2.5px solid currentColor; outline-offset: 5px; border-radius: 3px; }
+  ::selection { background: var(--color-dot); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button, .next-photo img { transform: none !important; transition: none !important; } }
+}
+
+@utility wrap { margin-inline: auto; width: 100%; max-width: 100rem; padding-inline: 1.5rem; @media (min-width: 768px) { padding-inline: clamp(2.5rem, 5.5vw, 6rem); } }
+
+/* Two columns, one picture: the picture takes one side and the words sit half way down the other */
+.row { display: grid; gap: 2.75rem; }
+.row-media { width: 100%; }
+@media (min-width: 768px) {
+  .row { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; align-items: center; }
+  .row-media { grid-column: 1 / span 6; grid-row: 1; }
+  .row-text { grid-column: 8 / span 5; grid-row: 1; }
+  .row-flip .row-media { grid-column: 7 / span 6; }
+  .row-flip .row-text { grid-column: 1 / span 5; }
+}
+
+.button { display: inline-flex; min-height: 3.25rem; align-items: center; padding: 0.75rem 1.6rem; border-radius: 0.5rem; background: var(--btn, var(--ink)); color: var(--btn-fg, #fff); font-size: 1.0625rem; font-weight: 600; transition: transform 0.35s var(--ease-out); }
+.button:hover { transform: translateY(-2px); }
+.button:active { transform: translateY(0); }
+.link { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); transition: text-decoration-color 0.2s; }
+.link:hover { text-decoration-color: currentColor; }
+
+/* ---------- The line (src/scripts/line.ts) ---------- */
+[data-ground] { position: relative; }
+[data-ground] > :not(.line-layer, dialog) { position: relative; z-index: 1; }
+/* each section is its own solid colour until the script takes over and fades one to the next */
+[data-ground]:not([data-ground="hero"]) { background: var(--own); }
+html.line-live body { background: var(--ground, var(--g-idea)); transition: background-color 0.55s cubic-bezier(0.65, 0, 0.35, 1); }
+html.line-live [data-ground]:not([data-ground="hero"]) { background: none; }
+.line-layer { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+[data-ground="hero"] .line-layer { stroke: var(--hero-line); }
+@media (min-width: 768px) { .line-layer { stroke-width: 4.5; } }
+.line-tip { position: absolute; left: -7px; top: -7px; z-index: 5; width: 14px; height: 14px; border-radius: 50%; background: var(--orange); pointer-events: none; will-change: transform; transition: background-color 0.3s; }
+@media (min-width: 768px) { .line-tip { left: -10px; top: -10px; width: 20px; height: 20px; } }
+.line-art { display: block; width: 100%; overflow: visible; }
+html.line-live .line-art path { visibility: hidden; }
+[data-settle] { will-change: transform; }

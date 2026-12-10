@@ -1,0 +1,30 @@
+---
+import { site, waHello } from '../config/site';
+import { telLink, waLink } from '../lib/contact';
+const rows = [
+  { label: 'WhatsApp', value: site.whatsapp, href: waLink(site.whatsapp, waHello), external: true },
+  { label: 'Email', value: site.email, href: `mailto:${site.email}`, external: false },
+  { label: 'Phone', value: site.whatsapp, href: telLink(site.whatsapp), external: false },
+];
+---
+<dialog id="contact-box" aria-labelledby="contact-box-title" class="contact-box m-auto w-[min(92vw,26rem)] rounded-xl p-0">
+  <div class="relative p-7 sm:p-9">
+    <button type="button" data-contact-close aria-label="Close" class="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16" /></svg></button>
+    <h2 id="contact-box-title" class="text-4xl">Get in touch</h2>
+    <ul class="mt-5">
+      {rows.map((r) => (
+        <li>
+          <a class="block py-3 hover:underline" href={r.href} {...(r.external ? { target: '_blank', rel: 'noopener' } : {})}>
+            <span class="block text-[15px]">{r.label}</span>
+            <span class="block break-words text-lg font-semibold">{r.value}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</dialog>
+
+<style>
+  .contact-box { background: #fff; color: var(--ink); }
+  .contact-box::backdrop { background: color-mix(in srgb, var(--hero) 70%, transparent); }
+</style>

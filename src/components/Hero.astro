@@ -1,0 +1,45 @@
+---
+import ContactDialog from './ContactDialog.astro';
+import Nav from './Nav.astro';
+import { site, waHello } from '../config/site';
+import { waLink } from '../lib/contact';
+---
+<section id="top" class="hero" data-ground="hero">
+  <Nav />
+  <div class="wrap hero-body">
+    <h1 class="hero-title" data-keep>Turning <span data-accent>great ideas</span>{' '}<span class="hero-l2">into <span data-accent2>functioning businesses<span class="stop" data-line="start">.</span></span></span></h1>
+    <div class="hero-foot">
+      <p data-keep>{site.heroIntro}</p>
+      <p data-keep>Based in {site.basedIn}</p>
+      <p data-keep>{site.availability}</p>
+      <div class="hero-act">
+        <a class="button" data-keep="box" data-hero-action href={waLink(site.whatsapp, waHello)} target="_blank" rel="noopener">WhatsApp me</a>
+        <a class="link min-h-11" data-keep href="#contact" data-contact-open>{site.email}</a>
+      </div>
+    </div>
+  </div>
+  <ContactDialog />
+</section>
+
+<script>
+  import { initContactDialog } from '../scripts/contact-dialog';
+  initContactDialog(document);
+</script>
+
+<style>
+  .hero { --btn: var(--hero-fg); --btn-fg: var(--hero); display: flex; min-height: 100svh; flex-direction: column; background: var(--hero); color: var(--hero-fg); }
+  .hero-body { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: clamp(1.5rem, 5vh, 3rem); padding-block: clamp(1.5rem, 6vh, 4.5rem) clamp(2.5rem, 8vh, 6rem); }
+  .hero-title { font-size: clamp(2.6rem, 12.5vw, 5rem); }
+  .hero-title > :global([data-accent]) { white-space: nowrap; }
+  .hero-l2 { display: block; }
+  /* the full stop: an orange dot the size of one, which the line rolls out of */
+  .stop { display: inline-block; width: 0.17em; height: 0.17em; margin-left: 0.05em; overflow: hidden; border-radius: 50%; background: var(--color-dot); color: transparent; vertical-align: baseline; }
+  .hero-foot { max-width: 27rem; padding-right: 1.25rem; font-size: 1.125rem; line-height: 1.65; }
+  .hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 1.75rem; }
+  @media (min-width: 768px) {
+    /* the headline keeps to the left two thirds: the rest of the hero belongs to the line */
+    .hero-title { font-size: clamp(3.75rem, min(9.2vw, 14vh), 11rem); }
+    .hero-l2 { max-width: 8.6em; }
+    .hero-foot { max-width: 36rem; padding-right: 0; font-size: 1.25rem; }
+  }
+</style>

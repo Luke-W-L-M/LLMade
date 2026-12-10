@@ -1,0 +1,62 @@
+---
+// The planned range: three colours, bright and soft, each in a floral, a geometric and a stripe, drawn like block prints.
+const colours = [
+  { name: 'Blue', bright: ['#2456c9', '#ffffff', '#ffc53a'], soft: ['#9db4d6', '#f7f4ec', '#4c6a99'] },
+  { name: 'Pink', bright: ['#ee4d8b', '#ffffff', '#ffd23f'], soft: ['#e9b9c6', '#fbf6f0', '#a85c74'] },
+  { name: 'Green', bright: ['#1f9a59', '#ffffff', '#ffb37c'], soft: ['#aec6a6', '#f8f5ea', '#587a55'] },
+];
+const patterns = ['floral', 'geometric', 'stripe'] as const;
+const shades = ['bright', 'soft'] as const;
+---
+<div class="range" data-drawing="range">
+  {shades.map((shade) => (
+    <div class="shade">
+      <p class="name">{shade === 'bright' ? 'Bright' : 'Soft'}</p>
+      <div class="grid">
+        {colours.map((c) => patterns.map((p) => {
+          const id = `${shade}-${c.name}-${p}`.toLowerCase();
+          const [a, b, d] = c[shade];
+          return (
+            <svg viewBox="0 0 100 130" role="img" aria-label={`${shade === 'bright' ? 'Bright' : 'Soft'} ${c.name.toLowerCase()} ${p}`}>
+              <defs>
+                {p === 'floral' && (
+                  <pattern id={id} width="40" height="40" patternUnits="userSpaceOnUse">
+                    <rect width="40" height="40" fill={a} />
+                    {[[10, 10], [30, 30]].map(([x, y]) => (
+                      <g transform={`translate(${x} ${y})`}>
+                        {[0, 72, 144, 216, 288].map((r) => <ellipse cx="0" cy="-4.8" rx="2.9" ry="4.3" fill={b} transform={`rotate(${r})`} />)}
+                        <circle r="2.1" fill={d} />
+                      </g>
+                    ))}
+                    {[[30, 9, 35], [10, 29, -35]].map(([x, y, r]) => <path d="M0 7C0 0 0 -2 0 -7M0 3C4 2 5 -1 5 -3C2 -3 0 -1 0 3M0 0C-4 -1 -5 -4 -5 -6C-2 -6 0 -4 0 0" transform={`translate(${x} ${y}) rotate(${r})`} fill={b} stroke={b} stroke-width="0.9" stroke-linecap="round" />)}
+                  </pattern>
+                )}
+                {p === 'geometric' && (
+                  <pattern id={id} width="25" height="26" patternUnits="userSpaceOnUse">
+                    <rect width="25" height="26" fill={b} />
+                    <path d="M12.5 1.5L23 13L12.5 24.5L2 13Z" fill={a} /><path d="M12.5 8L17 13L12.5 18L8 13Z" fill={d} /><circle cx="0" cy="0" r="2" fill={a} /><circle cx="25" cy="0" r="2" fill={a} /><circle cx="0" cy="26" r="2" fill={a} /><circle cx="25" cy="26" r="2" fill={a} />
+                  </pattern>
+                )}
+                {p === 'stripe' && (
+                  <pattern id={id} width="20" height="20" patternUnits="userSpaceOnUse">
+                    <rect width="20" height="20" fill={b} /><rect x="2" width="8" height="20" fill={a} /><rect x="13" width="1.4" height="20" fill={d} /><rect x="16.4" width="1.4" height="20" fill={a} />
+                  </pattern>
+                )}
+              </defs>
+              <rect x="0.5" y="0.5" width="99" height="129" rx="6" fill={`url(#${id})`} />
+              <rect x="4" y="4" width="92" height="122" rx="4" fill="none" stroke={p === 'floral' ? b : a} stroke-width="0.8" stroke-dasharray="3 2.4" />
+            </svg>
+          );
+        }))}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .range { display: grid; gap: 2.5rem; }
+  .name { margin-bottom: 0.8rem; font-size: 1.25rem; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.5rem, 1.2vw, 1.1rem); }
+  .grid svg { display: block; width: 100%; height: auto; }
+  @media (min-width: 768px) { .range { grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); } }
+</style>

@@ -1,0 +1,64 @@
+---
+import { site, waHello } from '../config/site';
+import { waLink } from '../lib/contact';
+
+const services = [
+  { title: 'Websites', body: 'From your idea to a beautiful, working site you can be proud of: shops, brands, charities and more.', time: 'Usually live within 2–3 weeks' },
+  { title: 'Apps and online tools', body: 'Booking systems, marketplaces and the tools your business needs to run smoothly online.', time: 'Timeline agreed after our first chat' },
+  { title: 'Getting your business going', body: 'The practical work around the website: finding suppliers and makers, setting up, and the admin in between.', time: 'Ongoing support, shaped around you' },
+];
+const steps = ['Free chat', 'Fixed quote', 'Live in weeks, for most websites'];
+// the price line, with the figures on their own line so the page's line can underline them
+const [before, figures, after] = site.priceLine.split(/(£[^ ]+ ?)/).map((s) => s.trim());
+---
+<section id="services" class="services" data-ground="services" style="--own:var(--g-services)" aria-labelledby="services-title">
+  <div class="wrap">
+    <h2 id="services-title" class="title" data-keep>Services and prices</h2>
+    <p class="price"><span class="before" data-keep>{before}</span>{' '}<span class="figures" data-line="under" data-keep>{figures}</span>{' '}<span class="after" data-keep>{after}</span></p>
+
+    <ul class="list">
+      {services.map((s) => (
+        <li>
+          <h3 data-keep>{s.title}</h3>
+          <div>
+            <p data-keep>{s.body}</p>
+            <p class="time" data-keep>{s.time}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="how" data-keep>How it works</h3>
+    <ol class="steps" aria-label="How it works">
+      {steps.map((step, i) => <li data-keep>{i + 1}. {step}</li>)}
+    </ol>
+    <a class="button ask" data-keep="box" href={waLink(site.whatsapp, waHello)} target="_blank" rel="noopener">Message me on WhatsApp</a>
+  </div>
+</section>
+
+<style>
+  .services { padding-block: clamp(5rem, 14vh, 9rem); }
+  .title { font-size: clamp(2.75rem, 12vw, 4rem); }
+  .price { margin-top: clamp(3rem, 8vh, 5rem); font-size: 1.25rem; }
+  .price > span { display: block; width: fit-content; }
+  .figures { margin-block: 0.1em 1.4em; font-family: var(--font-display); font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+  .after { max-width: 24rem; }
+  .list { display: grid; gap: 3.25rem; margin-top: clamp(5rem, 13vh, 8rem); padding-right: 0.75rem; }
+  .list li { display: grid; gap: 1rem; }
+  .list h3, .how { font-size: clamp(1.9rem, 7.5vw, 2.5rem); line-height: 1.08; }
+  .list p { max-width: 34rem; font-size: 1.1875rem; }
+  .time { margin-top: 0.75rem; font-weight: 600; }
+  .how { margin-top: clamp(5rem, 13vh, 8rem); }
+  .ask { margin-top: 2.75rem; }
+  .steps { display: flex; flex-flow: column; gap: 0.6rem 3.5rem; margin-top: 1.4rem; padding-right: 0.75rem; font-size: 1.25rem; }
+  @media (min-width: 768px) {
+    .title { font-size: clamp(4rem, 7.6vw, 8rem); }
+    .steps { flex-flow: row wrap; }
+    .price { font-size: 1.4rem; }
+    .figures { font-size: clamp(4.5rem, 9vw, 9rem); line-height: 1.1; margin-bottom: max(0.6em, 6rem); }
+    .list li { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; align-items: baseline; }
+    .list h3 { grid-column: 1 / span 5; }
+    .list div { grid-column: 7 / span 5; }
+    .list h3, .how { font-size: clamp(2.25rem, 3.3vw, 3.25rem); }
+  }
+</style>

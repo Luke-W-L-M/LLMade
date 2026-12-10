@@ -1,0 +1,9 @@
+---
+interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+---
+<span class:list={['wordmark', className]}>LL<span class="text-dot">M</span>ade</span>
+
+<style>
+  .wordmark { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1; letter-spacing: -0.028em; }
+</style>

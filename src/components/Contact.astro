@@ -1,0 +1,33 @@
+---
+import { site, waHello } from '../config/site';
+import { telLink, waLink } from '../lib/contact';
+const others = [
+  { label: 'LinkedIn', href: site.linkedin, external: true },
+  { label: 'GitHub', href: site.github, external: true },
+  { label: 'CV (PDF)', href: site.cvPath, external: false, download: true },
+];
+---
+<section id="contact" class="contact" data-ground="contact" style="--own:var(--g-contact)">
+  <div class="wrap">
+    <h2 class="talk" data-keep>Got an idea? <span class="talk-end" data-line="end">Let’s talk.</span></h2>
+    <p class="lead" data-keep>The quickest way to reach me is WhatsApp. No forms, no fuss.</p>
+    <a class="button mt-8" href={waLink(site.whatsapp, waHello)} target="_blank" rel="noopener">Message me on WhatsApp</a>
+    <ul class="ways" data-keep>
+      <li><a class="link" href={telLink(site.whatsapp)}>{site.whatsapp}</a></li>
+      <li><a class="link break-all" href={`mailto:${site.email}`}>{site.email}</a></li>
+      {others.map((l) => <li><a class="link" href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener' } : {})} {...(l.download ? { download: '' } : {})}>{l.label}</a></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .contact { padding-block: clamp(6rem, 18vh, 12rem) clamp(5rem, 14vh, 9rem); }
+  .talk { font-size: clamp(3.25rem, 14.5vw, 5rem); }
+  .talk-end { display: table; margin-top: 0.12em; white-space: nowrap; }
+  .lead { margin-top: 3rem; max-width: 30rem; font-size: 1.25rem; }
+  .ways { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin-top: 3.5rem; }
+  @media (min-width: 768px) {
+    .talk { font-size: clamp(5rem, 9.5vw, 10rem); }
+    .lead { margin-top: 4.5rem; font-size: 1.4rem; }
+  }
+</style>

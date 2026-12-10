@@ -1,0 +1,118 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Chapter from '../../components/Chapter.astro';
+import LineArt from '../../components/LineArt.astro';
+import Nav from '../../components/Nav.astro';
+import Base from '../../layouts/Base.astro';
+import { site, waHello } from '../../config/site';
+import { waLink } from '../../lib/contact';
+import { badgeText } from '../../lib/status';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((project, i) => ({ params: { slug: project.id }, props: { project, next: all[(i + 1) % all.length] } }));
+}
+const { project, next } = Astro.props;
+const { title, status, statusNote, summary, cover, lead, idea, planning, execution, now, links } = project.data;
+const own = `--own:var(--g-${project.id})`;
+const live = links.live ? { href: links.live, label: 'Visit the website' } : links.preview ? { href: links.preview, label: 'Try it yourself' } : null;
+// a shared link to this page shows this project, or the homepage's picture if it has none
+const share = lead && (await getImage({ src: lead.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
+---
+<Base title={`${title}: LLMade`} description={summary} ground={next.id} share={share}>
+  <article data-project-page={project.id}>
+    <section class="opening" data-ground={project.id} style={own}>
+      <Nav />
+      <div class="wrap">
+        <a class="link back" href={`/#${project.id}`}><svg aria-hidden="true" width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 6H1.5M6 1L1 6l5 5" /></svg>Back</a>
+        <h1 data-keep>{title}<span class="stop" data-line="start" aria-hidden="true"></span></h1>
+        <p class="status" data-keep>{badgeText(status, statusNote)}</p>
+        {lead && (
+          <figure class="lead">
+            <Image data-keep="box" src={lead.src} alt={lead.alt} widths={[640, 1200, 1800, 2400]} sizes="(min-width: 1600px) 88rem, 92vw" loading="eager" fetchpriority="high" />
+            {lead.caption && <figcaption data-keep>{lead.caption}</figcaption>}
+          </figure>
+        )}
+        {!cover && <div class="drawn"><LineArt id="dog" /></div>}
+        {idea && <Chapter title="The idea" chapter={idea} />}
+      </div>
+    </section>
+
+    {planning && (
+      <section class="part" data-ground={project.id} style={own}>
+        <div class="wrap"><Chapter title="The planning" chapter={planning} /></div>
+      </section>
+    )}
+
+    <section class="part" data-ground={project.id} style={own}>
+      <div class="wrap">
+        {execution && <Chapter title="The execution" chapter={execution}>{!cover && <p class="soon" data-photos-soon data-keep>Photos of the beds are coming soon.</p>}</Chapter>}
+        {now && (
+          <div class="now">
+            <h2 data-keep>Where it is now</h2>
+            <div>
+              <p data-keep>{now}</p>
+              {live && <a class="link try" data-keep="box" href={live.href} target="_blank" rel="noopener">{live.label}</a>}
+            </div>
+          </div>
+        )}
+        <div class="ask">
+          <h2 data-keep>Got an idea of your own?</h2>
+          <a class="button" data-keep="box" href={waLink(site.whatsapp, waHello)} target="_blank" rel="noopener">Message me on WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="next" data-ground={next.id} style={`--own:var(--g-${next.id})`} aria-label="Next project">
+      <div class="wrap">
+        <a href={`/work/${next.id}`}>
+          <span class="next-words"><span class="next-label" data-keep>Next project</span> <span class="next-title" data-line="end" data-keep>{next.data.title}</span></span>
+          {next.data.cover && <span class="next-photo" data-keep="box"><Image src={next.data.cover} alt="" widths={[480, 900]} sizes="(min-width: 768px) 32vw, 92vw" /></span>}
+        </a>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .opening { padding-bottom: clamp(5rem, 14vh, 9rem); }
+  .back { gap: 0.7rem; margin-top: 1rem; text-decoration: none; }
+  h1 { margin-top: clamp(1rem, 3vh, 2.5rem); padding-right: 0.5rem; font-size: clamp(3.25rem, 15vw, 5rem); }
+  .stop { display: inline-block; width: 0.17em; height: 0.17em; margin-left: 0.05em; border-radius: 50%; background: var(--color-dot); }
+  .status { margin-top: 1.1rem; font-size: 1.25rem; }
+  /* the picture comes straight after the name, so it is on screen on arrival */
+  .lead { margin-top: clamp(2.5rem, 6vh, 4rem); }
+  .lead :global(img) { display: block; width: 100%; height: auto; border-radius: 0.6rem; }
+  .lead figcaption { width: fit-content; margin-top: 0.85rem; font-size: 1rem; line-height: 1.5; }
+  .opening :global([data-chapter]) { margin-top: clamp(5rem, 15vh, 10rem); }
+  .drawn { max-width: 22rem; margin: 3rem auto 0; }
+  .part { padding-block: clamp(5rem, 15vh, 10rem); }
+  .soon { margin-top: 3rem; font-size: 1.25rem; font-weight: 600; }
+  .now { display: grid; gap: 1.5rem; margin-top: clamp(5rem, 15vh, 10rem); }
+  .now h2, .ask h2 { font-size: clamp(2.25rem, 9vw, 3rem); }
+  .now p { max-width: 40rem; padding-right: 0.5rem; font-size: 1.375rem; line-height: 1.5; }
+  .try { margin-top: 1.5rem; font-size: 1.25rem; font-weight: 600; }
+  .ask { display: grid; justify-items: start; gap: 2rem; margin-top: clamp(5rem, 15vh, 10rem); }
+  .next { padding-block: clamp(5rem, 15vh, 10rem) clamp(4rem, 12vh, 8rem); }
+  .next a { display: grid; gap: 3.5rem; }
+  .next-label { display: block; margin-bottom: 1rem; font-size: 1.25rem; }
+  .next-title { display: table; font-family: var(--font-display); font-size: clamp(3rem, 13vw, 4.5rem); letter-spacing: -0.028em; line-height: 1.05; }
+  .next-photo { display: block; overflow: hidden; border-radius: 0.6rem; aspect-ratio: 4 / 5; }
+  .next-photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
+  .next a:hover .next-photo :global(img) { transform: scale(1.03); }
+  @media (min-width: 768px) {
+    h1 { max-width: 82%; font-size: clamp(4.5rem, min(9.5vw, 17vh), 10rem); }
+    .status { margin-top: 1rem;
+      font-size: 1.4rem; }
+    .drawn { width: min(34vw, 28rem); max-width: none; margin: 1rem 8vw 0 auto; }
+    .now, .ask { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; }
+    .now h2, .ask h2 { grid-column: 1 / span 5; font-size: clamp(2.25rem, 3.6vw, 3.75rem); }
+    .now > div, .ask .button { grid-column: 7 / span 6; }
+    .now p { font-size: clamp(1.4rem, 1.9vw, 1.85rem); line-height: 1.42; }
+    .next a { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem; align-items: center; }
+    .next-words { grid-column: 1 / span 7; }
+    .next-photo { grid-column: 9 / span 4;}
+    .next-title { font-size: clamp(3.5rem, 7.6vw, 8rem); }
+  }
+</style>

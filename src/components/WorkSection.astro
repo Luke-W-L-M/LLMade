@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectPanel from './ProjectPanel.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<section id="work" aria-labelledby="work-title">
+  {projects.map((p, i) => (
+    <ProjectPanel project={p} index={i}>
+      {i === 0 && <h2 id="work-title" class="work-title" data-keep>The Work</h2>}
+    </ProjectPanel>
+  ))}
+</section>
+
+<style>
+  .work-title { white-space: nowrap; margin-bottom: clamp(3rem, 9vh, 6rem); font-size: clamp(3.25rem, 18vw, 6rem); }
+  @media (min-width: 768px) { .work-title { font-size: clamp(6rem, 11vw, 11rem); } }
+</style>

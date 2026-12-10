@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import LineArt from './LineArt.astro';
+import { badgeText } from '../lib/status';
+
+interface Props { project: CollectionEntry<'projects'>; index: number }
+const { project, index } = Astro.props;
+// a project with no cover picture yet is drawn by the page's line instead
+const { title, status, statusNote, cover, coverAlt, featured } = project.data;
+---
+<article class="project" id={project.id} data-project={project.id} data-featured={featured ? '' : undefined} data-ground={project.id} style={`--own:var(--g-${project.id})`}>
+  <div class="wrap">
+    <slot />
+    <div class:list={['row', index % 2 === 1 && 'row-flip']}>
+      {cover ? (
+        <a class="row-media photo" href={`/work/${project.id}`} tabindex="-1" data-settle="photo" data-keep="box">
+          <Image src={cover} alt={coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 768px) 46vw, 92vw" />
+        </a>
+      ) : (
+        <div class="row-media drawn" data-photos-soon>
+          <LineArt id="dog" />
+          <p data-keep>Photos coming soon</p>
+        </div>
+      )}
+      <div class:list={['row-text', !cover && 'low']} data-settle="text">
+        <h3 class="project-title" data-keep>{title}</h3>
+        <p class="project-status" data-keep>{badgeText(status, statusNote)}</p>
+        <a class="more" data-line="under" data-keep href={`/work/${project.id}`}>Read more<span class="sr-only"> about {title}</span></a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .project { padding-block: clamp(5rem, 14vh, 9rem); }
+  .photo { display: block; overflow: hidden; border-radius: 0.6rem; aspect-ratio: 4 / 5; }
+  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .drawn { justify-self: center; max-width: min(74vw, 26rem); }
+  .drawn p { margin-top: 0.5rem; padding-left: 58%; }
+  .project-title { font-size: clamp(2.75rem, 11vw, 3.5rem); }
+  .project-status { margin-top: 0.9rem; font-size: 1.2rem; }
+  .more { display: inline-block; margin: 2.4rem 0 0 2.25rem; padding-block: 0.35rem; font-size: 1.25rem; font-weight: 600; text-decoration: underline; }
+  /* once it is running, the page's line underlines this itself */
+  :global(html.line-live) .more { text-decoration: none; }
+  @media (min-width: 768px) {
+    .project-title { font-size: clamp(3rem, 5.2vw, 5.25rem); }
+    /* beside a drawing the words sit low, so the line can finish it before it underlines the link */
+    .low { align-self: end; margin-top: clamp(15rem, 31vw, 25rem); }
+    .more { margin-top: 4.5rem; font-size: 1.35rem; }
+  }
+</style>

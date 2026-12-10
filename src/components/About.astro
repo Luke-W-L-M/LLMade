@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/photo.jpg';
+import { site } from '../config/site';
+---
+<section id="about" class="about" data-ground="about" style="--own:var(--g-about)" aria-labelledby="about-title">
+  <div class="wrap">
+    <div class="row row-flip">
+      <div class="row-media portrait" data-settle="photo" data-keep="box"><Image src={photo} alt="Luke Leslie Melville" width={480} height={480} /></div>
+      <div class="row-text" data-settle="text">
+        <h2 id="about-title" class="title" data-keep>About me</h2>
+        <p class="words" data-keep>I'm Luke, based in West London. I studied Philosophy at the University of Edinburgh, then worked in investment research in Ho Chi Minh City and shipbroking in London. I started building while living in Sydney, and found I loved turning people's ideas into websites, apps and working businesses. Now I run LLMade. I'm currently doing Turing College's Building with AI Agents course, which keeps my building skills sharp.</p>
+        <p class="cv" data-keep><a class="link" href={site.cvPath} download>Download my CV (PDF)</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { padding-block: clamp(6rem, 20vh, 13rem); }
+  /* the photo is 480px wide, so it is never shown larger than it can stay sharp */
+  .portrait { justify-self: end; max-width: 17rem; }
+  .portrait :global(img) { width: 100%; height: auto; border-radius: 0.6rem; }
+  .title { font-size: clamp(2.75rem, 12vw, 4rem); }
+  .words { margin-top: 1.75rem; max-width: 36rem; padding-right: 0.75rem; font-size: 1.1875rem; line-height: 1.65; }
+  .cv { margin-top: 1.25rem; }
+  @media (min-width: 768px) {
+    .portrait { max-width: 24rem; }
+    .row-flip .row-text { grid-column: 1 / span 6; }
+    .title { font-size: clamp(4rem, 7.6vw, 8rem); }
+    .words { font-size: 1.25rem; }
+  }
+</style>
