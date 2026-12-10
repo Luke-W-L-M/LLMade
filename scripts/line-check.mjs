@@ -2,10 +2,11 @@
 // For each width: line never crosses text, nothing scrolls sideways, no errors, same picture scrolling down and back up.
 // With outDir it also saves screenshots down the page. NOJS=1 or REDUCED=1 checks the fallbacks.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 const [, , url, out, widths = '375,768,1440,1920', look] = process.argv;
 const port = 9400 + Math.floor(Math.random() * 400);
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, '--hide-scrollbars', `--user-data-dir=${process.env.TMPDIR}/linecheck${port}`, 'about:blank'], { stdio: 'ignore' });
+const profile = `${process.env.TMPDIR}/linecheck${port}`;
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, '--hide-scrollbars', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let targets;
 for (let i = 0; i < 60; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.some((t) => t.type === 'page')) break; } catch { /* starting */ } await sleep(250); }
@@ -26,7 +27,7 @@ await send('Runtime.enable'); await send('Page.enable');
 if (process.env.NOJS) await send('Emulation.setScriptExecutionDisabled', { value: true });
 if (process.env.REDUCED) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 // everything the script sets: how much of each piece is drawn, the tip, the ground and each picture's place
-const state = `JSON.stringify([...document.querySelectorAll('.line-layer path')].map((p) => p.style.strokeDashoffset + p.style.visibility).concat([...document.querySelectorAll('.line-tip,[data-settle]')].map((e) => e.style.transform), document.documentElement.style.getPropertyValue('--ground')))`;
+const state = `JSON.stringify([...document.querySelectorAll('.line-layer path')].map((p) => p.getAttribute('d')).concat([...document.querySelectorAll('.line-tip,[data-settle]')].map((e) => e.style.transform), document.documentElement.style.getPropertyValue('--ground')))`;
 let failed = false;
 for (const w of widths.split(',').map(Number)) {
   const h = w < 768 ? 812 : w === 768 ? 1024 : w === 1920 ? 1080 : w === 1366 ? 650 : 900;
@@ -47,4 +48,8 @@ for (const w of widths.split(',').map(Number)) {
   failed ||= !!bad;
   console.log(`${w}: ${bad ? 'CHECK' : 'ok'}`, JSON.stringify({ height: total, ...info, shots: ys.length, differ, errors }));
 }
-ws.close(); chrome.kill(); process.exit(failed ? 1 : 0);
+ws.close();
+// each run's throwaway browser folder is ~70 MB, so take it away again
+await new Promise((r) => { chrome.once('exit', r); chrome.kill(); });
+rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+process.exit(failed ? 1 : 0);

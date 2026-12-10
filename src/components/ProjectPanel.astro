@@ -12,7 +12,11 @@ const { title, status, statusNote, cover, coverAlt, featured } = project.data;
 <article class="project" id={project.id} data-project={project.id} data-featured={featured ? '' : undefined} data-ground={project.id} style={`--own:var(--g-${project.id})`}>
   <div class="wrap">
     <slot />
-    <div class:list={['row', index % 2 === 1 && 'row-flip']}>
+    <div class:list={['row project-row', index % 2 === 1 && 'row-flip', !cover && 'low']}>
+      <div class="row-text head" data-settle="text">
+        <h3 class="project-title" data-keep>{title}</h3>
+        <p class="project-status" data-keep>{badgeText(status, statusNote)}</p>
+      </div>
       {cover ? (
         <a class="row-media photo" href={`/work/${project.id}`} tabindex="-1" data-settle="photo" data-keep="box">
           <Image src={cover} alt={coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 768px) 46vw, 92vw" />
@@ -23,9 +27,7 @@ const { title, status, statusNote, cover, coverAlt, featured } = project.data;
           <p data-keep>Photos coming soon</p>
         </div>
       )}
-      <div class:list={['row-text', !cover && 'low']} data-settle="text">
-        <h3 class="project-title" data-keep>{title}</h3>
-        <p class="project-status" data-keep>{badgeText(status, statusNote)}</p>
+      <div class="row-text foot" data-settle="text">
         <a class="more" data-line="under" data-keep href={`/work/${project.id}`}>Read more<span class="sr-only"> about {title}</span></a>
       </div>
     </div>
@@ -40,13 +42,19 @@ const { title, status, statusNote, cover, coverAlt, featured } = project.data;
   .drawn p { margin-top: 0.5rem; padding-left: 58%; }
   .project-title { font-size: clamp(2.75rem, 11vw, 3.5rem); }
   .project-status { margin-top: 0.9rem; font-size: 1.2rem; }
-  .more { display: inline-block; margin: 2.4rem 0 0 2.25rem; padding-block: 0.35rem; font-size: 1.25rem; font-weight: 600; text-decoration: underline; }
+  .more { display: inline-block; margin-left: 2.25rem; padding-block: 0.35rem; font-size: 1.25rem; font-weight: 600; text-decoration: underline; }
   /* once it is running, the page's line underlines this itself */
   :global(html.line-live) .more { text-decoration: none; }
   @media (min-width: 768px) {
     .project-title { font-size: clamp(3rem, 5.2vw, 5.25rem); }
+    /* the name and the link share the column beside the picture, centred against it */
+    .project-row { grid-template-rows: 1fr auto auto 1fr; row-gap: 0; }
+    .project-row .row-media { grid-row: 1 / -1; }
+    .project-row .head { grid-row: 2; }
+    .project-row .foot { grid-row: 3; }
     /* beside a drawing the words sit low, so the line can finish it before it underlines the link */
-    .low { align-self: end; margin-top: clamp(15rem, 31vw, 25rem); }
+    .low { grid-template-rows: 1fr auto auto; }
+    .low .head { margin-top: clamp(15rem, 31vw, 25rem); }
     .more { margin-top: 4.5rem; font-size: 1.35rem; }
   }
 </style>

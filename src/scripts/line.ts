@@ -1,11 +1,12 @@
-import { connect, cubic, cumulative, hits, lengthAt, pointAt, sCurve, settleKeys, splitBands, trace, type Box, type Key, type Pt } from '../lib/polyline';
+import { connect, cubic, cumulative, firstPart, hits, lengthAt, pointAt, sCurve, settleKeys, splitBands, splitRun, trace, type Box, type Key, type Pt } from '../lib/polyline';
 import { tipOn } from '../lib/palette';
 
 /**
  * The page's one line. It leaves the headline's full stop, passes through every stop marked `data-line` in document
  * order (a drawing, a link to underline, the closing words) and ends under "Let's talk". How much of it is drawn
  * depends only on the scroll position, so scrolling back up takes it away again. It is cut at each section's edge into
- * separate small drawings, so a phone only repaints the piece being drawn.
+ * separate small drawings, and those into short pieces, so a phone only redraws the piece being drawn. Only the part
+ * reached so far is ever in the page: hiding the rest with stroke-dashoffset fails in Safari, which draws ahead of the tip.
  *
  * The same loop changes the background from one ground to the next (`data-ground`) and settles pictures into place
  * (`data-settle`). Without JS or with reduced motion none of this runs and the page shows finished.
@@ -17,7 +18,8 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 interface Piece { pts: Pt[]; s0: number; s1: number }
-interface Chunk { path: SVGPathElement; ground: string; from: number; to: number; shown: number }
+interface Chunk { path: SVGPathElement; ground: string; top: number; pts: Pt[]; cum: number[]; from: number; to: number; shown: number }
+const pathOf = (pts: Pt[], top: number) => 'M' + pts.map((p) => `${p.x.toFixed(1)} ${(p.y - top).toFixed(1)}`).join('L');
 
 export function initLine(root: Document): () => void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
@@ -166,13 +168,10 @@ export function initLine(root: Document): () => void {
 
     const tops = sections.map((s) => page(s.getBoundingClientRect()).top);
     layers.forEach((l) => l.replaceChildren());
-    chunks = splitBands(pts, tops).map((r) => {
-      const path = root.createElementNS(SVG, 'path'), L = r.to - r.from;
-      path.setAttribute('d', 'M' + r.pts.map((p) => `${p.x.toFixed(1)} ${(p.y - tops[r.band]).toFixed(1)}`).join('L'));
-      path.style.strokeDasharray = `${L} ${L + 20}`;
-      path.style.visibility = 'hidden';
+    chunks = splitBands(pts, tops).flatMap((r) => splitRun(r)).map((r) => {
+      const path = root.createElementNS(SVG, 'path');
       layers[r.band].append(path);
-      return { path, ground: sections[r.band].dataset.ground!, from: r.from, to: r.to, shown: -1 };
+      return { path, ground: sections[r.band].dataset.ground!, top: tops[r.band], pts: r.pts, cum: cumulative(r.pts), from: r.from, to: r.to, shown: -1 };
     });
 
     const css = getComputedStyle(html);
@@ -195,8 +194,8 @@ export function initLine(root: Document): () => void {
         const v = Math.min(c.to, Math.max(c.from, len));
         if (v === c.shown) continue;
         c.shown = v;
-        c.path.style.visibility = v > c.from ? 'visible' : 'hidden';
-        c.path.style.strokeDashoffset = String(c.to - v);
+        if (v > c.from) c.path.setAttribute('d', pathOf(v >= c.to ? c.pts : firstPart(c.pts, c.cum, v - c.from), c.top));
+        else c.path.removeAttribute('d');
       }
       const p = pointAt(pts, cum, len);
       const on = chunks.find((c) => len <= c.to) ?? chunks[chunks.length - 1];

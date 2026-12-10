@@ -122,6 +122,22 @@ export function splitBands(pts: Pt[], edges: number[]): Run[] {
   return runs;
 }
 
+/** Cuts a run into shorter ones of at most `size` points, end to end, so drawing the tip only touches a short piece. */
+export function splitRun(run: Run, size = 60): Run[] {
+  const cum = cumulative(run.pts), out: Run[] = [];
+  for (let i = 0; i < run.pts.length - 1; i += size) {
+    const j = Math.min(i + size, run.pts.length - 1);
+    out.push({ band: run.band, from: run.from + cum[i], to: j === run.pts.length - 1 ? run.to : run.from + cum[j], pts: run.pts.slice(i, j + 1) });
+  }
+  return out;
+}
+
+/** The first `len` of a polyline. */
+export function firstPart(pts: Pt[], cum: number[], len: number): Pt[] {
+  if (len >= cum[cum.length - 1]) return pts;
+  return [...pts.filter((_, i) => cum[i] < len), pointAt(pts, cum, len)];
+}
+
 export interface Key { s: number; len: number }
 /**
  * Makes a scroll → drawn length table usable: scroll never steps backwards, and the line always finishes before the

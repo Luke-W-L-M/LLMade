@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { connect, cumulative, hits, lengthAt, pointAt, sCurve, settleKeys, splitBands, trace } from '../../src/lib/polyline';
+import { connect, cumulative, firstPart, hits, lengthAt, pointAt, sCurve, settleKeys, splitBands, splitRun, trace } from '../../src/lib/polyline';
 
 describe('walking a polyline', () => {
   const pts = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 50 }];
@@ -65,4 +65,19 @@ describe('trace', () => {
     expect(Math.max(...pts.map((p) => p.y))).toBeCloseTo(52.5, 0);
   });
   it('refuses a command it cannot draw', () => expect(() => trace('M0 0A5 5 0 0 0 10 10')).toThrow());
+});
+
+describe('drawing only what has been reached', () => {
+  const pts = trace('M0 0V100H100V200H0');
+  it('stops exactly at the tip', () => {
+    const cum = cumulative(pts);
+    expect(firstPart(pts, cum, 150)).toEqual([{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 50, y: 100 }]);
+    expect(firstPart(pts, cum, 400)).toEqual(pts);
+  });
+  it('cuts a run into short pieces with no gaps', () => {
+    const parts = splitRun({ band: 2, from: 10, to: 410, pts }, 3);
+    expect(parts.map((p) => [p.from, p.to])).toEqual([[10, 310], [310, 410]]);
+    expect(parts[1].pts[0]).toEqual(parts[0].pts.at(-1));
+    expect(parts.every((p) => p.band === 2)).toBe(true);
+  });
 });
