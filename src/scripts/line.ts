@@ -14,6 +14,8 @@ import { tipOn } from '../lib/palette';
 const SVG = 'http://www.w3.org/2000/svg';
 /** The tip stays about this far down the screen. */
 const TIP = 0.66;
+/** A section's colour comes in once its top edge is this far down the screen (so its name is about half way). */
+const SWAP = 0.3;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
@@ -43,7 +45,7 @@ export function initLine(root: Document): () => void {
   });
 
   let pts: Pt[] = [], cum: number[] = [0], keys: Key[] = [], chunks: Chunk[] = [];
-  let grounds: { top: number; colour: string }[] = [];
+  let grounds: { at: number; key: string; colour: string }[] = [];
   let settle: { el: HTMLElement; top: number; height: number; dx: number; turn: number }[] = [];
   let vh = innerHeight, intro = 0, hellos = 1.5, shown = -1, ground = '';
 
@@ -175,7 +177,9 @@ export function initLine(root: Document): () => void {
     });
 
     const css = getComputedStyle(html);
-    grounds = sections.map((s, k) => ({ top: tops[k], colour: css.getPropertyValue(`--g-${s.dataset.ground}`).trim() })).filter((g) => g.colour);
+    // the last sections may not be able to scroll that far: they change just before the page ends
+    grounds = sections.map((s, k) => ({ at: Math.min(tops[k] - vh * SWAP, max - 40), key: s.dataset.ground!, colour: css.getPropertyValue(`--g-${s.dataset.ground}`).trim() }))
+      .filter((g) => g.colour);
     settle = settlers.map((el) => {
       const b = page(el.getBoundingClientRect());
       const side = (b.left + b.right) / 2 < w / 2 ? -1 : 1, big = el.dataset.settle === 'photo';
@@ -198,15 +202,13 @@ export function initLine(root: Document): () => void {
         else c.path.removeAttribute('d');
       }
       const p = pointAt(pts, cum, len);
-      const on = chunks.find((c) => len <= c.to) ?? chunks[chunks.length - 1];
-      tip.style.backgroundColor = tipOn(on.ground);
       tip.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`;
     }
-    // once the next section's top is about a third of the way up the screen, its colour fades in (the fade itself is in
-    // global.css: it runs on the clock, not the scroll, so no one can stop on a muddy half-way colour)
-    let colour = '';
-    for (const g of grounds) if (!colour || s + vh * 0.65 >= g.top) colour = g.colour;
-    if (colour !== ground) { ground = colour; html.style.setProperty('--ground', colour); }
+    // the colour changes once the new section fills most of the screen (the fade itself is in global.css: it
+    // runs on the clock, not the scroll, so no one can stop on a muddy half-way colour). The tip matches the colour shown.
+    let now = grounds[0];
+    for (const g of grounds) if (s >= g.at) now = g;
+    if (now && now.colour !== ground) { ground = now.colour; html.style.setProperty('--ground', now.colour); tip.style.backgroundColor = tipOn(now.key); }
     for (const e of settle) {
       const p = easeOut(clamp01((s + vh - e.top) / Math.min(vh * 0.8, e.height + vh * 0.2)));
       const r = 1 - p;
