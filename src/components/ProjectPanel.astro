@@ -7,7 +7,7 @@ import { badgeText } from '../lib/status';
 interface Props { project: CollectionEntry<'projects'>; index: number }
 const { project, index } = Astro.props;
 // a project with no cover picture yet is drawn by the page's line instead
-const { title, status, statusNote, cover, coverAlt, featured } = project.data;
+const { title, status, statusNote, cover, coverAlt, preview, featured } = project.data;
 ---
 <article class="project" id={project.id} data-project={project.id} data-featured={featured ? '' : undefined} data-ground={project.id} style={`--own:var(--g-${project.id})`}>
   <div class="wrap">
@@ -17,7 +17,12 @@ const { title, status, statusNote, cover, coverAlt, featured } = project.data;
         <h3 class="project-title" data-keep>{title}</h3>
         <p class="project-status" data-keep>{badgeText(status, statusNote)}</p>
       </div>
-      {cover ? (
+      {preview ? (
+        <a class="row-media shown" href={`/work/${project.id}`} tabindex="-1" data-settle="photo" data-keep="box">
+          <span class="screen"><Image src={preview.site} alt={preview.alt} widths={[640, 1000, 1600]} sizes="(min-width: 768px) 41vw, 81vw" /></span>
+          <span class="phone"><Image src={preview.phone} alt="" widths={[240, 400]} sizes="(min-width: 768px) 13vw, 26vw" /></span>
+        </a>
+      ) : cover ? (
         <a class="row-media photo" href={`/work/${project.id}`} tabindex="-1" data-settle="photo" data-keep="box">
           <Image src={cover} alt={coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 768px) 46vw, 92vw" />
         </a>
@@ -38,6 +43,15 @@ const { title, status, statusNote, cover, coverAlt, featured } = project.data;
   .project { padding-block: clamp(5rem, 14vh, 9rem); }
   .photo { display: block; overflow: hidden; border-radius: 0.6rem; aspect-ratio: 4 / 5; }
   .photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* the website on a computer, with its phone version standing in front of the corner nearest the page's edge */
+  .shown { position: relative; display: block; padding-bottom: 9%; }
+  .screen { display: block; width: 88%; margin-left: auto; overflow: hidden; border-radius: 0.6rem; aspect-ratio: 4 / 3; }
+  .screen :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+  .row-flip .screen { margin-left: 0; }
+  .phone { position: absolute; bottom: 0; left: 0; width: 27%; padding: 1.1%; border-radius: 14% / 6.6%; background: #0b0b0c; box-shadow: inset 0 0 0 1.5px #5b5b60, 0 1.2rem 2.4rem -1.2rem rgb(0 0 0 / 0.55); }
+  .row-flip .phone { left: auto; right: 0; }
+  .phone::after { content: ''; position: absolute; top: 2.6%; left: 50%; width: 28%; height: 2.6%; border-radius: 99rem; background: #0b0b0c; transform: translateX(-50%); }
+  .phone :global(img) { display: block; width: 100%; height: auto; border-radius: 12% / 5.6%; }
   .drawn { justify-self: center; max-width: min(74vw, 26rem); }
   .drawn p { margin-top: 0.5rem; padding-left: 58%; }
   .project-title { font-size: clamp(2.75rem, 11vw, 3.5rem); }

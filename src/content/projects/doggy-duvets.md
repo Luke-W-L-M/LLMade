@@ -2,9 +2,9 @@
 title: Doggy Duvets
 order: 4
 status: in-progress
-summary: My mum's stylish, machine-washable dog beds. She has already sold many at local markets, including Chiswick House and Notting Hill, and I built the website.
+summary: Stylish, machine-washable dog beds, already selling well at local markets, including Chiswick House and Notting Hill. I built the brand's website.
 idea:
-  text: My mum designs stylish, machine-washable dog beds, and has already sold many at local markets, including Chiswick House and Notting Hill.
+  text: A client's stylish, machine-washable dog beds, already selling well at local markets, including Chiswick House and Notting Hill.
 planning:
   text: The new range is worked out on paper before any fabric is printed.
   points:

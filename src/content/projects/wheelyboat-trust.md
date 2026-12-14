@@ -6,6 +6,10 @@ status: in-progress
 summary: "I built the charity a new website, and now work with them part-time on their digital marketing: revamping and running their social media, and working with CAF Bank on filming projects."
 cover: ../../assets/covers/wheelyboat-trust.jpg
 coverAlt: A Wheelyboat called Jennie out on the water with seven people on board, hung with bunting and balloons
+preview:
+  site: ../../assets/projects/wheelyboat-trust/site-home.jpg
+  phone: ../../assets/projects/wheelyboat-trust/phone-home.jpg
+  alt: "The new Wheelyboat Trust website on a computer and on a phone"
 lead:
   src: ../../assets/projects/wheelyboat-trust/jennie.jpg
   alt: "A Wheelyboat called Jennie out on the water with seven people on board, hung with bunting and balloons"

@@ -36,9 +36,11 @@ export function projectSchema<T extends z.ZodType>(image: ImageFn<T>) {
           recording: z.string().optional(),
         })
         .default({}),
-      /** The one clean picture shown on the homepage, cropped to 4:5 so it stays sharp. */
+      /** A tall photo, cropped to 4:5: shown on the homepage when there is no preview, and beside "Next project". */
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      /** On the homepage: the website on a computer, with its phone version standing in front. Shown in place of the cover. */
+      preview: z.object({ site: image(), phone: image(), alt: z.string().min(1) }).optional(),
       /** The large picture that opens the project page. */
       lead: z.object({ src: image(), alt: z.string().min(1), caption: z.string().optional() }).optional(),
       /** The project page, in three chapters, then where it has got to (never a claimed result). */

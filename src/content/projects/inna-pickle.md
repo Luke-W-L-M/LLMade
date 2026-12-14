@@ -6,6 +6,10 @@ statusNote: Launching spring 2027
 summary: I co-founded this sustainable, delicious and healthy kelp-pickling business and led the design of its online platform. It launches after the spring kelp harvest.
 cover: ../../assets/covers/inna-pickle.jpg
 coverAlt: "A jar of Inna Pickle original kelp pickles floating on the sea off a green coast"
+preview:
+  site: ../../assets/projects/inna-pickle/site-home.jpg
+  phone: ../../assets/projects/inna-pickle/phone-home.jpg
+  alt: "The Inna Pickle website on a computer and on a phone"
 lead:
   src: ../../assets/projects/inna-pickle/sea.jpg
   alt: "A jar of Inna Pickle original kelp pickles floating on the sea off a green coast"

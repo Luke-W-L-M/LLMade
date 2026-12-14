@@ -7,6 +7,10 @@ links:
   preview: https://luke-w-l-m.github.io/GiveWise/
 cover: ../../assets/covers/givewise.jpg
 coverAlt: "The GiveWise website for experts, with the words “Let firms find you, let charities thank you” above four sample experts"
+preview:
+  site: ../../assets/projects/givewise/home.jpg
+  phone: ../../assets/projects/givewise/phone-home.jpg
+  alt: "The GiveWise website on a computer and on a phone"
 lead:
   src: ../../assets/projects/givewise/home.jpg
   alt: "The GiveWise homepage: “Senior expertise. Every donation to charity.” with a search box and a photo of a container port"
